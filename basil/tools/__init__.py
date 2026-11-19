@@ -7,6 +7,7 @@ from .check_compliance import check_compliance
 from .create_order import create_order
 from .knowledge import search_knowledge_base
 from .menu import check_product_availability, get_product_details, search_menu
+from .read_complaints import read_complaints
 from .read_orders import read_orders
 from .submit_complaint import submit_complaint_case
 from .vision import vision_identify
@@ -18,7 +19,8 @@ logger = logging.getLogger(__name__)
 
 # Tools needing the caller's identity get it injected by dispatch, not from the
 # model. Basil cannot choose whose orders it reads.
-_NEEDS_USER = {'create_order', 'read_orders', 'check_compliance', 'submit_complaint_case'}
+_NEEDS_USER = {'create_order', 'read_orders', 'check_compliance',
+                'submit_complaint_case', 'read_complaints'}
 
 # Scoped to the caller's own chat session, so one visitor cannot classify another's upload.
 _NEEDS_SESSION = {'vision_identify'}
@@ -186,6 +188,19 @@ TOOL_SCHEMAS = [
             'required': ['order_number', 'product_name', 'title', 'customer_notes'],
         },
     },
+    {
+        'name': 'read_complaints',
+        'description': (
+            "The signed-in customer's own complaint cases: claim number, "
+            'status, and the reply the team wrote for them. Use it when they '
+            'ask for an update on a case. Report status and team_response as '
+            'they are; do not guess at a decision the team has not written.'
+        ),
+        'input_schema': {
+            'type': 'object',
+            'properties': {'limit': {'type': 'integer'}},
+        },
+    },
     
 ]
 
@@ -201,6 +216,7 @@ _HANDLERS = {
     'search_knowledge_base': search_knowledge_base,
     "get_nutrition_info": get_nutrition_info,
     'submit_complaint_case': submit_complaint_case,
+    'read_complaints': read_complaints,
 }
 
 

@@ -86,7 +86,7 @@ def submit_complaint_case(user,
         ).first()
         if existing:
             return {
-                'claim_number': str(existing.id),
+                'claim_number': existing.claim_number,
                 'status': existing.status,
                 'order_number': order.order_number,
                 'product': line.product.name,
@@ -103,7 +103,7 @@ def submit_complaint_case(user,
         )
 
     return {
-        'claim_number': str(case.id),
+        'claim_number': case.claim_number,
         'status': case.status,
         'order_number': order.order_number,
         'product': line.product.name,
