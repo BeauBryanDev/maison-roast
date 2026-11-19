@@ -28,6 +28,7 @@ def read_orders(user, limit=5):
     results = [{
         'order_number': o.order_number,
         'placed_at': o.created_at.isoformat(),
+        'status': o.status,
         'total': str(o.total),
         'items': [{
             'product': line.product.name,

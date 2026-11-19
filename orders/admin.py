@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Order, ProductOrder
+from .models import Complaint, Order, ProductOrder
 
 
 class ProductOrderInline(admin.TabularInline):
@@ -35,3 +35,33 @@ class ProductOrderAdmin(admin.ModelAdmin):
     search_fields = ('order__order_number', 'product__name')
     autocomplete_fields = ['product']
     list_select_related = ('order', 'product')
+
+
+@admin.register(Complaint)
+class ComplaintAdmin(admin.ModelAdmin):
+    """Superuser-only. Cases are created by Basil's tool, never by hand."""
+
+    list_display = ('id', 'status', 'user', 'order', 'product', 'created_at')
+    list_filter = ('status',)
+    search_fields = ('id', 'order__order_number', 'user__username')
+    list_select_related = ('user', 'order', 'product')
+    ordering = ('-created_at',)
+    # Only status, admin_notes and resolved_at are editable; the rest is the
+    # customer's submission and must stay as filed.
+    readonly_fields = ('id', 'user', 'customer_name', 'order', 'product', 'title',
+                       'customer_notes', 'created_at', 'updated_at')
+
+    def has_module_permission(self, request):
+        return request.user.is_superuser
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_add_permission(self, request):
+        return False

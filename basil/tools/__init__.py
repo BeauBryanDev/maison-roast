@@ -8,6 +8,7 @@ from .create_order import create_order
 from .knowledge import search_knowledge_base
 from .menu import check_product_availability, get_product_details, search_menu
 from .read_orders import read_orders
+from .submit_complaint import submit_complaint_case
 from .vision import vision_identify
 from .check_nutrition_info import get_nutrition_info
 
@@ -17,7 +18,7 @@ logger = logging.getLogger(__name__)
 
 # Tools needing the caller's identity get it injected by dispatch, not from the
 # model. Basil cannot choose whose orders it reads.
-_NEEDS_USER = {'create_order', 'read_orders', 'check_compliance'}
+_NEEDS_USER = {'create_order', 'read_orders', 'check_compliance', 'submit_complaint_case'}
 
 # Scoped to the caller's own chat session, so one visitor cannot classify another's upload.
 _NEEDS_SESSION = {'vision_identify'}
@@ -157,6 +158,34 @@ TOOL_SCHEMAS = [
             },
         },
     },
+    {
+        'name': 'submit_complaint_case',
+        'description': (
+            'Open a complaint case for a human to review, about one product on '
+            "one of the signed-in customer's paid orders. Only call it after "
+            'the customer has agreed to a case AND confirmed the matching order '
+            'you read back to them. Returns a claim number to give the '
+            'customer. Never promise a refund or compensation.'
+        ),
+        'input_schema': {
+            'type': 'object',
+            'properties': {
+                'order_number': {'type': 'string', 'description': (
+                    'The last 8 characters of the order number, as the '
+                    'customer gave them.'
+                )},
+                'product_name': {'type': 'string'},
+                'product_id': {'type': 'integer'},
+                'title': {'type': 'string', 'description': (
+                    'Short summary of the problem, under 120 characters.'
+                )},
+                'customer_notes': {'type': 'string', 'description': (
+                    "The customer's account in their own words."
+                )},
+            },
+            'required': ['order_number', 'product_name', 'title', 'customer_notes'],
+        },
+    },
     
 ]
 
@@ -171,6 +200,7 @@ _HANDLERS = {
     'vision_identify': vision_identify,
     'search_knowledge_base': search_knowledge_base,
     "get_nutrition_info": get_nutrition_info,
+    'submit_complaint_case': submit_complaint_case,
 }
 
 

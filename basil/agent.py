@@ -208,7 +208,7 @@ def _run_turn(session, user_text, user):
 
     while True:
         # At the cap the model keeps its tools declared but may not call them,
-        # so it has to answer with what it already has (§5.3).
+        # so it has to answer with what it already has.
         capped = tool_calls >= cap
         kwargs = {'tool_choice': {'type': 'none'}} if capped else {}
 
@@ -243,13 +243,13 @@ def _run_turn(session, user_text, user):
         if not uses or capped:
             role = ChatMessage.Role.TOOL_USE if uses else ChatMessage.Role.ASSISTANT
             ChatMessage.objects.create(session=session, 
-                                       role=role, content=blocks)
+                                       role=role, 
+                                       content=blocks)
             return
 
         # Every tool_use needs a tool_result in one user message, or the next
         # request is rejected. Nothing is yielded between running the tools and
-        # saving both rows: a browser that leaves mid-round closes this
-        # generator at a yield, and would strand a tool_use with no result.
+        # saving both rows.
         for use in uses:
             yield 'tool_start', {'name': use['name']}
 

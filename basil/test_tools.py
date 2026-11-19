@@ -209,10 +209,10 @@ class ReadOrdersToolTestCase(TestCase):
         Order.objects.filter(user=self.alice).update(is_active=False)
         self.assertEqual(read_orders(self.alice)['count'], 0)
 
-    def test_no_fulfilment_status_is_reported(self):
-        # There is no status field on Order; Basil must not imply it knows one.
+    def test_payment_status_is_reported(self):
+        # Payment status only; there is still no delivery tracking.
         payload = read_orders(self.alice)['orders'][0]
-        self.assertNotIn('status', payload)
+        self.assertEqual(payload['status'], 'PENDING')
 
 
 class DispatchTestCase(TestCase):
