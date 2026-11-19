@@ -41,15 +41,32 @@ class ProductOrderAdmin(admin.ModelAdmin):
 class ComplaintAdmin(admin.ModelAdmin):
     """Superuser-only. Cases are created by Basil's tool, never by hand."""
 
-    list_display = ('id', 'status', 'user', 'order', 'product', 'created_at')
+    list_display = ('claim_number', 'status', 'user', 'order', 'product', 'created_at')
     list_filter = ('status',)
     search_fields = ('id', 'order__order_number', 'user__username')
     list_select_related = ('user', 'order', 'product')
     ordering = ('-created_at',)
-    # Only status, admin_notes and resolved_at are editable; the rest is the
-    # customer's submission and must stay as filed.
-    readonly_fields = ('id', 'user', 'customer_name', 'order', 'product', 'title',
+    # Only status, admin_notes, customer_response and resolved_at are editable; the
+    # rest is the customer's submission and must stay as filed.
+    readonly_fields = ('id', 'claim_number', 'user', 'customer_name', 'order', 'product', 'title',
                        'customer_notes', 'created_at', 'updated_at')
+    fieldsets = (
+        ("Customer's submission", {
+            'fields': ('claim_number', 'id', 'user', 'customer_name', 'order', 'product', 'title',
+                       'customer_notes', 'created_at', 'updated_at'),
+        }),
+        ('Handling', {
+            'fields': ('status', 'resolved_at'),
+        }),
+        ('Internal notes (never shown to the customer)', {
+            'fields': ('admin_notes',),
+        }),
+        ('Reply to the customer (Basil reads this back to them)', {
+            'fields': ('customer_response',),
+            'description': 'Write this as if the customer will read it. Say what '
+                           'was decided and what they need to do next, if anything.',
+        }),
+    )
 
     def has_module_permission(self, request):
         return request.user.is_superuser

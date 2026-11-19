@@ -123,6 +123,8 @@ class Complaint(models.Model):
         default=ComplaintStatus.OPEN,
     )
     admin_notes = models.TextField(blank=True)
+    # Written by staff for the customer; Basil may read it back. admin_notes is internal.
+    customer_response = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     resolved_at = models.DateTimeField(null=True, blank=True)
@@ -130,5 +132,10 @@ class Complaint(models.Model):
     class Meta:
         indexes = [models.Index(fields=['status', '-created_at'])]
 
+    @property
+    def claim_number(self):
+        """First 8 characters of the id, uppercase: the short number customers quote."""
+        return str(self.id)[:8].upper()
+
     def __str__(self) -> str:
-        return f"Complaint {self.id} ({self.status}) on Order {self.order.order_number}"
+        return f"Complaint {self.claim_number} ({self.status}) on Order {self.order.order_number}"
