@@ -177,7 +177,7 @@ ALCOHOL_SERVICE_START_HOUR = env.int('ALCOHOL_SERVICE_START_HOUR', default=18)
 # Every value comes from .env. No key is ever exposed to a template or to JS  
 # all model calls happen server-side.
 BASIL_API_KEY = env('BASIL_API_KEY', default='').strip()
-BASIL_LLM_MODEL = env('ANTHROPIC_MODEL', default='claude-haiku-4-5-20251001').strip()
+BASIL_LLM_MODEL = env('ANTHROPIC_MODEL', default='claude-haiku-5-5').strip()
 
 # Identity-linked keys must name the workspace the request acts in, or the API
 # rejects it with a 400. Blank for a plain org key, which needs no header.

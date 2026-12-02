@@ -13,6 +13,12 @@ logger = logging.getLogger(__name__)
 
 MAX_TOKENS = 2048
 
+# Haiku 5.5 thinks by default. Off keeps Haiku 4.5 behaviour and avoids its
+# history-editing check, which load_history's stale-result stubs would trip.
+THINKING = {'type': 'disabled'}
+EFFORT = 'medium'
+REFUSAL_REPLY = "Sorry, I can't help with that one. Is there anything on the menu I can help with?"
+
 # Customer turns replayed to the model. Older ones stay in the DB for the rail.
 HISTORY_TURNS = 10
 # Turns whose tool results are replayed in full; older ones become a stub.
@@ -222,6 +228,8 @@ def _run_turn(session, user_text, user):
             tools=TOOL_SCHEMAS,
             messages=messages,
             cache_control={'type': 'ephemeral'},
+            thinking=THINKING,
+            output_config={'effort': EFFORT},
             **kwargs,
         ) as stream:
             for text in stream.text_stream:
@@ -233,6 +241,13 @@ def _run_turn(session, user_text, user):
         _log_usage(reply)
 
         blocks = _blocks(reply)
+
+        # A safety refusal can come back with no content, and an empty
+        # assistant turn would break every later request in this session.
+        if getattr(reply, 'stop_reason', None) == 'refusal':
+            logger.warning('basil refusal: %s', getattr(reply, 'stop_details', None))
+            yield 'token', {'text': REFUSAL_REPLY}
+            blocks = [{'type': 'text', 'text': REFUSAL_REPLY}]
         uses = [b for b in blocks if b.get('type') == 'tool_use']
         messages.append({'role': 'assistant', 
                          'content': blocks})
